@@ -1,0 +1,23 @@
+id: H000060
+slug: corsi-block-tapping-task
+title: Corsi Block-Tapping Task
+acquisition: behavior
+variant: html
+cognitive_domain:
+  - working-memory
+  - visuospatial-memory
+  - spatial-sequence-recall
+maturity: draft
+version:
+  release_tag: v0.1.0
+contracts:
+  taps: v0.2.0
+runtime:
+  profile: web
+evidence:
+  - references/alignment-matrix.md
+  - references/validation-checklist.md
+maintainer:
+  - TaskBeacon
+short_description: Browser companion for T000060, preserving forward/backward Corsi span, nine-block pointer recall, adaptive two-attempt levels, and span scoring.
+
