@@ -1,5 +1,10 @@
 # Corsi Block-Tapping Task (Web)
 
+## Audit update, 2026-12-12
+
+Sequence order follows the original browser schedule on both platforms. Earlier native exports used a different seed mixer. Practice and scored conditions have distinct identifiers. The blue marker appears with the final flash. Input begins on recall. Use presentation_index for actual trial order. Incomplete trials retain partial taps and have no completion latency. Maximum trial counts vary with adaptive stopping.
+
+
 Browser-native companion to `T000060-corsi-block-tapping-task`, powered by the shared `psyflow-web` runner.
 
 ## Alignment

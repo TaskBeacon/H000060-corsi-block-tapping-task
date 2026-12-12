@@ -2,17 +2,29 @@ subinfo_fields:
   - name: subject_id
     type: int
     constraints: {min: 101, max: 999, digits: 3}
+
 subinfo_mapping:
   subject_id: 被试编号（3位数字）
   Participant Information: 被试信息
   registration_failed: 登记失败
   registration_successful: 登记成功
   invalid_input: "{field} 输入无效"
-window: {size: [1280, 800], units: pix, screen: 0, bg_color: black, fullscreen: false, monitor_width_cm: 35.5, monitor_distance_cm: 60}
+
+window:
+  size: [1280, 800]
+  units: pix
+  screen: 0
+  bg_color: black
+  fullscreen: false
+  monitor_width_cm: 35.5
+  monitor_distance_cm: 60
+
 task:
   task_name: Corsi Block-Tapping Task
-  save_path: ./outputs/web
+  save_path: ./outputs/human
   language: Chinese
+  voice_name: zh-CN-YunyangNeural
+  voice_enabled: false
   total_blocks: 2
   total_trials: 38
   trial_per_block: 19
@@ -31,17 +43,67 @@ task:
   practice_sequence_length: 3
   block_count: 9
   response_mode: pointer
-  hide_cursor: false
   delta: 0.0
-timing: {sequence_ready_duration: 0.5, flash_duration: 0.5, flash_ioi: 1.0, recall_timeout: 30.0, feedback_duration: 0.75, iti_duration: 0.5}
+  phase_order: [instruction, sequence_ready, sequence_flash, sequence_gap, recall, practice_feedback, trial_iti, block_summary, good_bye]
+
+timing:
+  sequence_ready_duration: 0.5
+  flash_duration: 0.5
+  flash_ioi: 1.0
+  recall_timeout: 30.0
+  feedback_duration: 0.75
+  iti_duration: 0.5
+
 stimuli:
-  instruction_general: {type: text, font: SimHei, text: "屏幕上会出现九个位置固定的方块。\n\n方块会依次点亮，请记住它们的位置和顺序。点亮结束并出现蓝色圆点后，请用鼠标或触摸屏依次点击方块。\n\n任务包含正序和倒序两部分，每部分开始前都有练习。\n\n按空格键继续。", color: white, height: 28, wrapWidth: 980, pos: [0, 0]}
-  instruction_forward: {type: text, font: SimHei, text: "正序部分\n\n请按照方块点亮的原顺序依次点击。序列会逐渐变长。\n\n按空格键开始练习。", color: white, height: 30, wrapWidth: 900, pos: [0, 0]}
-  instruction_backward: {type: text, font: SimHei, text: "倒序部分\n\n请按照与点亮顺序相反的顺序依次点击，从最后点亮的方块开始。\n\n按空格键开始练习。", color: white, height: 30, wrapWidth: 900, pos: [0, 0]}
+  instruction_general:
+    type: text
+    font: SimHei
+    text: |-
+      屏幕上会出现九个位置固定的方块。
+
+      方块会依次点亮，请记住它们的位置和顺序。
+      点亮结束并出现蓝色圆点后，请用鼠标或触摸屏依次点击方块。
+
+      任务包含正序和倒序两部分，每部分开始前都有练习。
+      按空格键继续。
+    color: white
+    height: 28
+    wrapWidth: 980
+    pos: [0, 0]
+  instruction_forward:
+    type: text
+    font: SimHei
+    text: "正序部分\n\n请按照方块点亮的原顺序依次点击。\n序列会逐渐变长。\n\n按空格键开始练习。"
+    color: white
+    height: 30
+    wrapWidth: 900
+    pos: [0, 0]
+  instruction_backward:
+    type: text
+    font: SimHei
+    text: "倒序部分\n\n请按照与点亮顺序相反的顺序依次点击，\n从最后点亮的方块开始。\n\n按空格键开始练习。"
+    color: white
+    height: 30
+    wrapWidth: 900
+    pos: [0, 0]
   feedback_correct: {type: text, font: SimHei, text: 正确, color: lime, height: 44, pos: [0, 0]}
   feedback_incorrect: {type: text, font: SimHei, text: 不正确, color: red, height: 44, pos: [0, 0]}
-  block_summary: {type: text, font: SimHei, text: "{direction_label}部分完成\n\n跨度：{span}\n\n请稍作休息，按空格键继续。", color: white, height: 30, wrapWidth: 900, pos: [0, 0]}
-  good_bye: {type: text, font: SimHei, text: "任务完成\n\n正序跨度：{forward_span}\n倒序跨度：{backward_span}\n总正确率：{accuracy}\n未完成试次：{timeouts}\n\n按空格键退出。", color: white, height: 30, wrapWidth: 900, pos: [0, 0]}
+  block_summary:
+    type: text
+    font: SimHei
+    text: "{direction_label}部分完成\n\n跨度：{span}\n\n请稍作休息，按空格键继续。"
+    color: white
+    height: 30
+    wrapWidth: 900
+    pos: [0, 0]
+  good_bye:
+    type: text
+    font: SimHei
+    text: "任务完成\n\n正序跨度：{forward_span}\n倒序跨度：{backward_span}\n总正确率：{accuracy:.1%}\n未完成试次：{timeouts}\n\n按空格键退出。"
+    color: white
+    height: 30
+    wrapWidth: 900
+    pos: [0, 0]
   blank: {type: text, font: SimHei, text: "", color: white, height: 1, pos: [0, 0]}
   ready_marker: {type: circle, radius: 14, fillColor: deepskyblue, lineColor: deepskyblue, pos: [520, 320]}
   block_1: {type: rect, width: 90, height: 90, fillColor: black, lineColor: yellow, lineWidth: 4, pos: [-360, 190]}
@@ -62,9 +124,21 @@ stimuli:
   active_block_7: {type: rect, width: 90, height: 90, fillColor: yellow, lineColor: yellow, lineWidth: 4, pos: [420, -110]}
   active_block_8: {type: rect, width: 90, height: 90, fillColor: yellow, lineColor: yellow, lineWidth: 4, pos: [-330, -260]}
   active_block_9: {type: rect, width: 90, height: 90, fillColor: yellow, lineColor: yellow, lineWidth: 4, pos: [50, -240]}
+
 triggers:
-  map: {experiment_start: 1, block_start: 10, sequence_ready: 20, sequence_flash: 21, recall_onset: 30, block_select: 31, recall_complete: 32, recall_timeout: 33, feedback_onset: 40, trial_iti: 50, block_end: 90, experiment_end: 99}
-  driver: {type: browser}
+  map:
+    experiment_start: 1
+    block_start: 10
+    sequence_ready: 20
+    sequence_flash: 21
+    recall_onset: 30
+    block_select: 31
+    recall_complete: 32
+    recall_timeout: 33
+    feedback_onset: 40
+    trial_iti: 50
+    block_end: 90
+    experiment_end: 99
+  driver: {type: mock, print_codes: true}
   policy: {strict: false}
   timing: {post_delay_s: 0.001}
-

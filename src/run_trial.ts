@@ -77,6 +77,10 @@ export function runTrial(
   const shouldExecute = () => plan.is_practice || Boolean(controller?.shouldRun(plan.sequence_length, plan.attempt_index));
 
   Object.entries({
+    subject_id: settings.subject_id,
+    run_mode: settings.preview_mode==="demo" ? "demo" : "human",
+    sequence_seed: settings.sequence_seed,
+    block_idx: Number(String(trial.block_id).split("_")[1])-1,
     condition_id: plan.condition_id,
     direction: plan.direction,
     sequence_length: plan.sequence_length,
@@ -89,7 +93,7 @@ export function runTrial(
 
   const ready = applyExecutionGuard(trial.unit("sequence_ready").addStim(...boardStimuli(stimBank)), shouldExecute);
   set_trial_context(ready, context(trial, plan, "sequence_ready", readyDuration, [], {}, "corsi_board_idle"));
-  ready.show({ duration: readyDuration, onset_trigger: trigger.sequence_ready });
+  ready.show({ duration: readyDuration, onset_trigger: trigger.sequence_ready }).to_dict();
 
   plan.sequence.forEach((blockName, index) => {
     const finalFlash = index === plan.sequence.length - 1;
@@ -101,7 +105,7 @@ export function runTrial(
       serial_position: index + 1,
       block_name: blockName
     }, `active_${blockName}`));
-    flash.show({ duration: flashDuration, onset_trigger: trigger.sequence_flash });
+    flash.show({ duration: flashDuration, onset_trigger: trigger.sequence_flash }).to_dict();
 
     if (!finalFlash && gapDuration > 0) {
       const gap = applyExecutionGuard(
@@ -109,7 +113,7 @@ export function runTrial(
         shouldExecute
       );
       set_trial_context(gap, context(trial, plan, "sequence_gap", gapDuration, [], { after_serial_position: index + 1 }, "corsi_board_idle"));
-      gap.show({ duration: gapDuration });
+      gap.show({ duration: gapDuration }).to_dict();
     }
   });
 
@@ -127,7 +131,7 @@ export function runTrial(
     timeout_trigger: trigger.recall_timeout,
     highlight_color: "yellow",
     highlight_duration_s: 0.15
-  });
+  }).to_dict();
 
   if (plan.is_practice) {
     const feedback = applyExecutionGuard(trial.unit("practice_feedback").addStim((snapshot) => {
@@ -136,15 +140,16 @@ export function runTrial(
       return stimBank.get(correct ? "feedback_correct" : "feedback_incorrect");
     }), shouldExecute);
     set_trial_context(feedback, context(trial, plan, "practice_feedback", feedbackDuration, [], {}, "practice_feedback"));
-    feedback.show({ duration: feedbackDuration, onset_trigger: trigger.feedback_onset });
+    feedback.show({ duration: feedbackDuration, onset_trigger: trigger.feedback_onset }).to_dict();
   }
 
   const iti = applyExecutionGuard(trial.unit("trial_iti").addStim(stimBank.get("blank")), shouldExecute);
   set_trial_context(iti, context(trial, plan, "trial_iti", itiDuration, [], {}, "blank"));
-  iti.show({ duration: itiDuration, onset_trigger: trigger.trial_iti });
+  iti.show({ duration: itiDuration, onset_trigger: trigger.trial_iti }).to_dict();
 
   trial.finalize((snapshot, _runtime, helpers) => {
     if (!snapshot.units.recall) return;
+    helpers.setTrialState("presentation_index", _runtime.getReducedRows().length+1);
     const selected = selectedSequence(snapshot);
     const completed = snapshot.units.recall.completed === true;
     const correct = completed && selected.length === expected.length && selected.every((value, index) => value === expected[index]);
@@ -155,7 +160,7 @@ export function runTrial(
     helpers.setTrialState("response_times", snapshot.units.recall.response_times ?? []);
     helpers.setTrialState("response_positions", snapshot.units.recall.response_positions ?? []);
     helpers.setTrialState("first_tap_latency", snapshot.units.recall.first_rt ?? null);
-    helpers.setTrialState("completion_latency", snapshot.units.recall.rt ?? null);
+    helpers.setTrialState("completion_latency", completed ? snapshot.units.recall.rt ?? null : null);
     helpers.setTrialState("timed_out", !completed);
     helpers.setTrialState("correct", correct);
     helpers.setTrialState("response_correct", correct);

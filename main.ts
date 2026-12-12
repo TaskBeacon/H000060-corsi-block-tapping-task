@@ -40,6 +40,7 @@ function waitTrial(stimBank: StimBank, id: string, stimId: string, trialIndex: n
     stim_id: stimId
   });
   unit.waitAndContinue({ keys: ["space"] });
+  trial.excludeFromReduced();
   return trial.build();
 }
 
@@ -85,6 +86,7 @@ function summaryTrial(
     stim_id: "block_summary"
   });
   unit.waitAndContinue({ keys: ["space"] });
+  trial.excludeFromReduced();
   return trial.build();
 }
 
@@ -95,7 +97,7 @@ function goodbye(stimBank: StimBank): CompiledTrial {
     return stimBank.get_and_format("good_bye", {
       forward_span: result.forward_span,
       backward_span: result.backward_span,
-      accuracy: `${(result.accuracy * 100).toFixed(1)}%`,
+      accuracy: result.accuracy,
       timeouts: result.timeouts
     });
   });
@@ -110,6 +112,7 @@ function goodbye(stimBank: StimBank): CompiledTrial {
     stim_id: "good_bye"
   });
   unit.waitAndContinue({ keys: ["space"] });
+  trial.excludeFromReduced();
   return trial.build();
 }
 
@@ -135,7 +138,7 @@ function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[
       practice_trials: Number(settings.practice_trials_per_direction),
       practice_length: Number(settings.practice_sequence_length)
     });
-    trials.push(...plans.map((plan) => planTrial(settings, stimBank, plan, controller, `${direction}_${plan.is_practice ? "practice" : "scored"}`)));
+    trials.push(...plans.map((plan) => planTrial(settings, stimBank, plan, controller, `block_0${directionIndex+1}_${direction}`)));
     trials.push(summaryTrial(stimBank, settings, direction, controller, 9000 + directionIndex));
   });
   trials.push(goodbye(stimBank));
